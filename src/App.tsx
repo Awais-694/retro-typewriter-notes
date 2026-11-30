@@ -278,13 +278,9 @@ export function App() {
         <ConfirmModal
           isOpen={deleteModalOpen}
           theme={theme}
-          title={notes.length > 1 ? 'Delete this page?' : 'Clear this page?'}
-          description={
-            notes.length > 1
-              ? 'This daily page will be permanently removed from local storage.'
-              : 'All text on this page will be cleared.'
-          }
-          confirmLabel={notes.length > 1 ? 'Delete Page' : 'Clear Page'}
+          title="Clear this page?"
+          description="All unsaved text on the current page will be cleared."
+          confirmLabel="Clear Page"
           onCancel={() => setDeleteModalOpen(false)}
           onConfirm={handleConfirmDelete}
         />

@@ -186,7 +186,14 @@ export function NotesDrawer({
 
             {/* Notes list */}
             <div className="flex-1 overflow-y-auto no-scrollbar px-3 py-2 space-y-2">
-              {filteredNotes.length === 0 ? (
+              {notes.length === 0 ? (
+                <div
+                  className="text-center py-10 px-4 text-xs leading-relaxed"
+                  style={{ color: theme.mutedInk }}
+                >
+                  No saved pages yet. Type something and tap the Save button to store it here.
+                </div>
+              ) : filteredNotes.length === 0 ? (
                 <div
                   className="text-center py-10 px-4 text-xs"
                   style={{ color: theme.mutedInk }}
@@ -274,19 +281,17 @@ export function NotesDrawer({
                         </p>
                       </div>
 
-                      {notes.length > 1 && (
-                        <button
-                          type="button"
-                          aria-label={`Delete note ${note.title}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onDeleteNote(note.id);
-                          }}
-                          className="opacity-60 hover:opacity-100 p-1.5 rounded-full hover:bg-red-500/15 hover:text-red-600 transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" strokeWidth={1.65} />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        aria-label={`Delete note ${note.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteNote(note.id);
+                        }}
+                        className="opacity-60 hover:opacity-100 p-1.5 rounded-full hover:bg-red-500/15 hover:text-red-600 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.65} />
+                      </button>
                     </div>
                   );
                 })

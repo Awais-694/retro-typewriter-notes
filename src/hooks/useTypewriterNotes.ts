@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   FONT_ORDER,
   MAX_CHARS,
@@ -63,7 +63,8 @@ function loadStoredNotes(): Note[] {
         return (
           typeof n.id === 'string' &&
           typeof n.date === 'string' &&
-          typeof n.content === 'string'
+          typeof n.content === 'string' &&
+          n.content.trim().length > 0
         );
       })
       .map((n) => ({
@@ -81,184 +82,123 @@ function loadStoredNotes(): Note[] {
   }
 }
 
+function persistNotes(notesToSave: Note[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notesToSave));
+  } catch {
+    // Ignore storage quota errors gracefully
+  }
+}
+
 export function useTypewriterNotes() {
-  const [notes, setNotes] = useState<Note[]>(() => {
+  const [notes, setNotes] = useState<Note[]>(() => loadStoredNotes());
+  const [draft, setDraft] = useState<Note>(() => {
     const stored = loadStoredNotes();
-    if (stored.length > 0) return stored;
-    return [createBlankNote()];
+    const lastTheme = stored[0]?.theme ?? 'pastel-pink';
+    const lastFont = stored[0]?.font ?? 'courier-prime';
+    return createBlankNote(lastTheme, lastFont);
   });
 
-  const [activeId, setActiveId] = useState<string>(() => {
-    const stored = loadStoredNotes();
-    return stored.length > 0 ? stored[0].id : notes[0].id;
-  });
-
-  const [isSaving, setIsSaving] = useState(false);
-  const saveTimerRef = useRef<number | null>(null);
-  const latestNotesRef = useRef<Note[]>(notes);
-
-  useEffect(() => {
-    latestNotesRef.current = notes;
-  }, [notes]);
-
-  const persistNow = useCallback((notesToSave: Note[]) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(notesToSave));
-    } catch {
-      // Ignore storage quota errors gracefully
-    }
-    setIsSaving(false);
+  const updateActiveContent = useCallback((rawContent: string) => {
+    const clamped = rawContent.slice(0, MAX_CHARS);
+    const nowIso = new Date().toISOString();
+    setDraft((prev) => ({
+      ...prev,
+      content: clamped,
+      title: deriveTitle(clamped),
+      updatedAt: nowIso,
+    }));
   }, []);
-
-  const scheduleSave = useCallback(
-    (nextNotes: Note[]) => {
-      setIsSaving(true);
-      if (saveTimerRef.current !== null) {
-        window.clearTimeout(saveTimerRef.current);
-      }
-      saveTimerRef.current = window.setTimeout(() => {
-        persistNow(nextNotes);
-        saveTimerRef.current = null;
-      }, 400);
-    },
-    [persistNow]
-  );
-
-  // Flush pending save on page unload and clean up timer
-  useEffect(() => {
-    const handleUnload = () => {
-      if (saveTimerRef.current !== null) {
-        window.clearTimeout(saveTimerRef.current);
-      }
-      persistNow(latestNotesRef.current);
-    };
-    window.addEventListener('beforeunload', handleUnload);
-    return () => {
-      window.removeEventListener('beforeunload', handleUnload);
-      if (saveTimerRef.current !== null) {
-        window.clearTimeout(saveTimerRef.current);
-      }
-    };
-  }, [persistNow]);
-
-  const activeNote = notes.find((n) => n.id === activeId) ?? notes[0];
-
-  const updateActiveContent = useCallback(
-    (rawContent: string) => {
-      const clamped = rawContent.slice(0, MAX_CHARS);
-      const nowIso = new Date().toISOString();
-      setNotes((prev) => {
-        const next = prev.map((note) =>
-          note.id === activeNote.id
-            ? {
-                ...note,
-                content: clamped,
-                title: deriveTitle(clamped),
-                updatedAt: nowIso,
-              }
-            : note
-        );
-        scheduleSave(next);
-        return next;
-      });
-    },
-    [activeNote.id, scheduleSave]
-  );
 
   const cycleTheme = useCallback(() => {
-    const currentIdx = THEME_ORDER.indexOf(activeNote.theme);
+    const currentIdx = THEME_ORDER.indexOf(draft.theme);
     const nextTheme = THEME_ORDER[(currentIdx + 1) % THEME_ORDER.length];
-    const nowIso = new Date().toISOString();
-    setNotes((prev) => {
-      const next = prev.map((note) =>
-        note.id === activeNote.id
-          ? { ...note, theme: nextTheme, updatedAt: nowIso }
-          : note
-      );
-      scheduleSave(next);
-      return next;
-    });
+    setDraft((prev) => ({
+      ...prev,
+      theme: nextTheme,
+      updatedAt: new Date().toISOString(),
+    }));
     return nextTheme;
-  }, [activeNote.id, activeNote.theme, scheduleSave]);
+  }, [draft.theme]);
 
   const cycleFont = useCallback(() => {
-    const currentIdx = FONT_ORDER.indexOf(activeNote.font);
+    const currentIdx = FONT_ORDER.indexOf(draft.font);
     const nextFont = FONT_ORDER[(currentIdx + 1) % FONT_ORDER.length];
-    const nowIso = new Date().toISOString();
-    setNotes((prev) => {
-      const next = prev.map((note) =>
-        note.id === activeNote.id
-          ? { ...note, font: nextFont, updatedAt: nowIso }
-          : note
-      );
-      scheduleSave(next);
-      return next;
-    });
+    setDraft((prev) => ({
+      ...prev,
+      font: nextFont,
+      updatedAt: new Date().toISOString(),
+    }));
     return nextFont;
-  }, [activeNote.id, activeNote.font, scheduleSave]);
+  }, [draft.font]);
 
   const createNewNote = useCallback(() => {
-    const fresh = createBlankNote(activeNote.theme, activeNote.font);
-    setNotes((prev) => {
-      const next = [fresh, ...prev];
-      scheduleSave(next);
-      return next;
-    });
-    setActiveId(fresh.id);
+    const fresh = createBlankNote(draft.theme, draft.font);
+    setDraft(fresh);
     return fresh;
-  }, [activeNote.font, activeNote.theme, scheduleSave]);
+  }, [draft.font, draft.theme]);
 
-  const selectNote = useCallback((id: string) => {
-    setActiveId(id);
-  }, []);
+  const selectNote = useCallback(
+    (id: string) => {
+      const found = notes.find((n) => n.id === id);
+      if (found) {
+        setDraft(found);
+      }
+    },
+    [notes]
+  );
 
+  // Save only happens when the user explicitly clicks the Save button
   const saveNow = useCallback(() => {
-    if (saveTimerRef.current !== null) {
-      window.clearTimeout(saveTimerRef.current);
-      saveTimerRef.current = null;
-    }
-
-    const currentNotes = latestNotesRef.current;
-    const currentActive = currentNotes.find((n) => n.id === activeId) ?? currentNotes[0];
-
-    if (!currentActive || currentActive.content.trim().length === 0) {
-      persistNow(currentNotes);
+    if (draft.content.trim().length === 0) {
       return false;
     }
 
-    const fresh = createBlankNote(currentActive.theme, currentActive.font);
-    const nextNotes = [fresh, ...currentNotes];
-    setNotes(nextNotes);
-    setActiveId(fresh.id);
-    persistNow(nextNotes);
+    const nowIso = new Date().toISOString();
+    const noteToSave: Note = {
+      ...draft,
+      title: deriveTitle(draft.content),
+      updatedAt: nowIso,
+    };
+
+    setNotes((prev) => {
+      const exists = prev.some((n) => n.id === noteToSave.id);
+      const next = exists
+        ? prev
+            .map((n) => (n.id === noteToSave.id ? noteToSave : n))
+            .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        : [noteToSave, ...prev];
+      persistNotes(next);
+      return next;
+    });
+
+    // Clear canvas to a fresh page after saving
+    setDraft(createBlankNote(draft.theme, draft.font));
     return true;
-  }, [activeId, persistNow]);
+  }, [draft]);
 
   const deleteNote = useCallback(
     (id: string) => {
+      if (id === draft.id) {
+        setDraft(createBlankNote(draft.theme, draft.font));
+      }
       setNotes((prev) => {
-        const remaining = prev.filter((n) => n.id !== id);
-        if (remaining.length === 0) {
-          const fresh = createBlankNote(activeNote.theme, activeNote.font);
-          setActiveId(fresh.id);
-          const next = [fresh];
-          scheduleSave(next);
-          return next;
+        const next = prev.filter((n) => n.id !== id);
+        if (next.length !== prev.length) {
+          persistNotes(next);
         }
-        if (id === activeId) {
-          setActiveId(remaining[0].id);
-        }
-        scheduleSave(remaining);
-        return remaining;
+        return next;
       });
     },
-    [activeId, activeNote.font, activeNote.theme, scheduleSave]
+    [draft.font, draft.id, draft.theme]
   );
+
+  const hasUnsavedChanges = draft.content.trim().length > 0;
 
   return {
     notes,
-    activeNote,
-    isSaving,
+    activeNote: draft,
+    isSaving: hasUnsavedChanges,
     updateActiveContent,
     cycleTheme,
     cycleFont,
