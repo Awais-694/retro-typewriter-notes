@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #0D0D0D;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Courier Prime', monospace;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Font family utility classes */
+.font-courier-prime {
+  font-family: 'Courier Prime', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.font-special-elite {
+  font-family: 'Special Elite', 'Courier Prime', monospace;
+}
+
+.font-ibm-plex-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Subtle tactile paper grain overlay using CSS radial-gradient & repeating micro-dots */
+.paper-grain {
+  background-image:
+    radial-gradient(rgba(0, 0, 0, 0.045) 0.65px, transparent 0.65px),
+    radial-gradient(rgba(255, 255, 255, 0.04) 0.5px, transparent 0.5px);
+  background-size: 14px 14px, 9px 9px;
+  background-position: 0 0, 4px 5px;
+}
+
+.paper-grain-dark {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.045) 0.6px, transparent 0.6px),
+    radial-gradient(rgba(0, 0, 0, 0.25) 0.5px, transparent 0.5px);
+  background-size: 13px 13px, 8px 8px;
+  background-position: 0 0, 4px 5px;
+}
+
+/* Custom blinking underscore cursor */
+@keyframes typewriter-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: typewriter-blink 1.05s steps(1, end) infinite;
+}
+
+/* Hide scrollbars cleanly while keeping scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Metallic carriage bar realistic depth */
+.metallic-rod {
+  background: linear-gradient(
+    180deg,
+    #5a5a5e 0%,
+    #2d2d30 22%,
+    #161618 55%,
+    #252528 82%,
+    #0e0e10 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.85),
+    0 5px 12px rgba(0, 0, 0, 0.36),
+    0 2px 4px rgba(0, 0, 0, 0.28);
+}
+
+.metallic-endcap {
+  background: linear-gradient(
+    180deg,
+    #6b6b70 0%,
+    #343438 35%,
+    #141416 75%,
+    #2a2a2e 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 2px 6px rgba(0, 0, 0, 0.45);
+}
