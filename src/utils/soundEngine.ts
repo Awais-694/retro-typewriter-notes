@@ -28,6 +28,24 @@ class TypewriterSoundEngine {
     return this.ctx;
   }
 
+  public unlock(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      void ctx.resume();
+    }
+    // Play a 1-sample silent buffer to unlock iOS Safari Web Audio on touch/tap
+    try {
+      const buffer = ctx.createBuffer(1, 1, 22050);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start(0);
+    } catch {
+      // Ignore if context is not ready yet
+    }
+  }
+
   public playKeystroke(kind: 'char' | 'space' | 'backspace' = 'char'): void {
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
