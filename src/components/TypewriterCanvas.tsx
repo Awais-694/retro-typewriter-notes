@@ -122,7 +122,7 @@ export function TypewriterCanvas({
           </span>
         </div>
 
-        {/* Transparent interactive textarea overlaid for native keyboard & caret input */}
+        {/* Transparent interactive textarea overlaid for native keyboard & visible | caret */}
         <textarea
           ref={textareaRef}
           value={content}
@@ -136,7 +136,8 @@ export function TypewriterCanvas({
           maxLength={MAX_CHARS}
           spellCheck={false}
           aria-label="Daily typewriter note"
-          className={`absolute inset-0 w-full h-full resize-none overflow-hidden bg-transparent text-transparent caret-transparent focus:outline-none selection:bg-black/15 ${textStyleClass}`}
+          style={{ caretColor: theme.ink }}
+          className={`absolute inset-0 w-full h-full resize-none overflow-hidden bg-transparent text-transparent focus:outline-none selection:bg-black/15 ${textStyleClass}`}
         />
       </div>
     </div>
