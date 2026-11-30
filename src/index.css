@@ -32,6 +32,21 @@
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+.font-urdu-nastaliq {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+}
+
+/* Rolled paper scroll top edge highlight & curl shadow */
+.paper-scroll-top {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.22) 0%,
+    rgba(255, 255, 255, 0.24) 18%,
+    rgba(255, 255, 255, 0.06) 45%,
+    transparent 100%
+  );
+}
+
 /* Subtle tactile paper grain overlay using CSS radial-gradient & repeating micro-dots */
 .paper-grain {
   background-image:

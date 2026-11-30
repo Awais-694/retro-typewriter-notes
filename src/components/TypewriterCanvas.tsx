@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { FONTS, type FontId, MAX_CHARS, type PaperThemeConfig } from '../types/note';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -9,6 +9,8 @@ interface TypewriterCanvasProps {
   onChange: (value: string) => void;
   onKeystroke: (kind: 'char' | 'space' | 'backspace' | 'enter') => void;
 }
+
+const URDU_ARABIC_REGEX = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 
 export function TypewriterCanvas({
   content,
@@ -21,7 +23,8 @@ export function TypewriterCanvas({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const handledInKeyDownRef = useRef<boolean>(false);
 
-  const fontClass = FONTS[fontId].className;
+  const isUrdu = useMemo(() => URDU_ARABIC_REGEX.test(content), [content]);
+  const fontClass = isUrdu ? 'font-urdu-nastaliq' : FONTS[fontId].className;
 
   // Auto-scroll paper upward smoothly as the user types
   useEffect(() => {
@@ -39,7 +42,7 @@ export function TypewriterCanvas({
     if (!ta) return;
     ta.style.height = 'auto';
     ta.style.height = `${ta.scrollHeight}px`;
-  }, [content, fontId]);
+  }, [content, fontId, isUrdu]);
 
   const handlePaperClick = () => {
     soundEngine.unlock();
@@ -85,32 +88,30 @@ export function TypewriterCanvas({
     onChange(nextValue);
   };
 
+  const textStyleClass = isUrdu
+    ? 'text-[19px] leading-[2.35] text-right'
+    : 'text-[17px] leading-[1.75] tracking-[0.01em] text-left';
+
   return (
     <div
       ref={scrollContainerRef}
       onClick={handlePaperClick}
       onTouchStart={() => soundEngine.unlock()}
-      className="relative flex-1 overflow-y-auto no-scrollbar px-6 pt-4 pb-6 flex flex-col justify-end cursor-text"
+      className="relative flex-1 overflow-y-auto no-scrollbar px-6 pt-6 pb-6 flex flex-col justify-end cursor-text"
     >
       {/* Top spacer pushes initial text down near the carriage bar, then scrolls up */}
       <div className="min-h-[120px] flex-shrink-0" />
 
-      <div className={`relative w-full ${fontClass}`}>
-        {/* Visual mirror with blinking underscore cursor (_) */}
+      <div className={`relative w-full ${fontClass}`} dir={isUrdu ? 'rtl' : 'ltr'}>
+        {/* Visual mirror with blinking underscore cursor (_) and no placeholder */}
         <div
           aria-hidden="true"
-          className="whitespace-pre-wrap break-words text-[17px] leading-[1.75] tracking-[0.01em] pointer-events-none select-none min-h-[2.2em]"
+          className={`whitespace-pre-wrap break-words pointer-events-none select-none min-h-[2.2em] ${textStyleClass}`}
           style={{ color: theme.ink }}
         >
-          {content.length === 0 ? (
-            <span style={{ color: theme.mutedInk }}>
-              Start typing today&apos;s page...
-            </span>
-          ) : (
-            <span>{content}</span>
-          )}
+          <span>{content}</span>
           <span
-            className="cursor-blink inline-block font-bold ml-[1px]"
+            className="cursor-blink inline-block font-bold mx-[1px]"
             style={{ color: theme.ink }}
           >
             _
@@ -124,10 +125,11 @@ export function TypewriterCanvas({
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           onFocus={() => soundEngine.unlock()}
+          dir={isUrdu ? 'rtl' : 'ltr'}
           maxLength={MAX_CHARS}
-          spellCheck
+          spellCheck={false}
           aria-label="Daily typewriter note"
-          className="absolute inset-0 w-full h-full resize-none overflow-hidden bg-transparent text-transparent caret-transparent focus:outline-none text-[17px] leading-[1.75] tracking-[0.01em] selection:bg-black/15"
+          className={`absolute inset-0 w-full h-full resize-none overflow-hidden bg-transparent text-transparent caret-transparent focus:outline-none selection:bg-black/15 ${textStyleClass}`}
         />
       </div>
     </div>

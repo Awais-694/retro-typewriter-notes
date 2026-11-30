@@ -153,7 +153,16 @@ export function NotesDrawer({
                           {formatDateHeading(note.date)}
                         </span>
                       </div>
-                      <p className="text-sm font-medium truncate mt-0.5">
+                      <p
+                        dir="auto"
+                        className={`text-sm font-medium truncate mt-0.5 ${
+                          /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(
+                            note.title || ''
+                          )
+                            ? 'font-urdu-nastaliq leading-loose'
+                            : ''
+                        }`}
+                      >
                         {note.title || 'Untitled Page'}
                       </p>
                       <p

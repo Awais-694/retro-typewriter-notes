@@ -141,32 +141,37 @@ export function App() {
     <div className="min-h-dvh w-full bg-[#0D0D0D] flex items-center justify-center p-0 sm:p-4">
       {/* Mobile-first centered container */}
       <main className="relative w-full max-w-md h-dvh sm:h-[min(860px,94dvh)] flex flex-col">
-        {/* Skeuomorphic Paper Card */}
+        {/* Top Bar sits in the dark frame above the rolled paper (like reference) */}
+        <TopBar
+          charCount={activeNote.content.length}
+          dateLabel={formatShortDate(activeNote.date)}
+          isSaving={isSaving}
+          onOpenDrawer={() => setDrawerOpen(true)}
+          onExportShare={handleExportShare}
+        />
+
+        {/* Skeuomorphic Rolled Paper Card */}
         <div
-          className="relative flex-1 flex flex-col overflow-hidden rounded-none sm:rounded-[32px] transition-colors duration-300"
+          className="relative flex-1 flex flex-col overflow-hidden mx-2 sm:mx-1 rounded-t-[36px] rounded-b-[28px] sm:rounded-b-[32px] transition-colors duration-300"
           style={{
             backgroundColor: theme.bg,
             boxShadow: theme.isDark
-              ? 'inset 0 2px 12px rgba(255,255,255,0.06), inset 0 -18px 36px rgba(0,0,0,0.55), 0 24px 60px rgba(0,0,0,0.85)'
-              : 'inset 0 2px 10px rgba(255,255,255,0.38), inset 0 -14px 30px rgba(0,0,0,0.12), 0 24px 60px rgba(0,0,0,0.75)',
+              ? 'inset 0 6px 18px rgba(0,0,0,0.45), inset 0 -18px 36px rgba(0,0,0,0.55), 0 24px 60px rgba(0,0,0,0.85)'
+              : 'inset 0 6px 16px rgba(0,0,0,0.14), inset 0 -14px 30px rgba(0,0,0,0.12), 0 24px 60px rgba(0,0,0,0.75)',
           }}
         >
+          {/* Top paper-scroll curl highlight & shadow */}
+          <div
+            aria-hidden="true"
+            className="paper-scroll-top pointer-events-none absolute inset-x-0 top-0 h-12 z-20"
+          />
+
           {/* Paper grain texture overlay */}
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute inset-0 z-10 ${
               theme.isDark ? 'paper-grain-dark' : 'paper-grain'
             }`}
-          />
-
-          {/* Top Bar */}
-          <TopBar
-            theme={theme}
-            charCount={activeNote.content.length}
-            dateLabel={formatShortDate(activeNote.date)}
-            isSaving={isSaving}
-            onOpenDrawer={() => setDrawerOpen(true)}
-            onExportShare={handleExportShare}
           />
 
           {/* Typewriter Writing Area (scrolls upward above carriage bar) */}
