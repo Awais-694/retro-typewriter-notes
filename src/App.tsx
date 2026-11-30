@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CarriageBar } from './components/CarriageBar';
 import { ConfirmModal } from './components/ConfirmModal';
@@ -37,6 +37,31 @@ export function App() {
   const [deleteModalOpen, setDeleteModalOpen] = useState<boolean>(false);
   const [justSaved, setJustSaved] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [viewportHeight, setViewportHeight] = useState<number | null>(() =>
+    typeof window !== 'undefined' ? (window.visualViewport?.height ?? window.innerHeight) : null
+  );
+
+  // Keep layout locked to visualViewport height so mobile keyboard never hides TopBar or paper top
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const syncHeight = () => {
+      const nextHeight = vv ? vv.height : window.innerHeight;
+      setViewportHeight(nextHeight);
+      if (window.scrollY !== 0 || window.scrollX !== 0) {
+        window.scrollTo(0, 0);
+      }
+    };
+
+    syncHeight();
+    vv?.addEventListener('resize', syncHeight);
+    vv?.addEventListener('scroll', syncHeight);
+    window.addEventListener('resize', syncHeight);
+    return () => {
+      vv?.removeEventListener('resize', syncHeight);
+      vv?.removeEventListener('scroll', syncHeight);
+      window.removeEventListener('resize', syncHeight);
+    };
+  }, []);
 
   const theme = THEMES[activeNote.theme] ?? THEMES['pastel-pink'];
 
@@ -138,9 +163,12 @@ export function App() {
   }, [activeNote.content, activeNote.date, activeNote.title, showToast]);
 
   return (
-    <div className="min-h-dvh w-full bg-[#0D0D0D] flex items-center justify-center p-0 sm:p-4">
+    <div
+      className="fixed inset-x-0 top-0 w-full bg-[#0D0D0D] flex items-center justify-center p-0 sm:p-4 overflow-hidden"
+      style={{ height: viewportHeight ? `${viewportHeight}px` : '100dvh' }}
+    >
       {/* Mobile-first centered container */}
-      <main className="relative w-full max-w-md h-dvh sm:h-[min(860px,94dvh)] flex flex-col">
+      <main className="relative w-full max-w-md h-full sm:h-[min(860px,94%)] flex flex-col overflow-hidden">
         {/* Top Bar sits in the dark frame above the rolled paper (like reference) */}
         <TopBar
           charCount={activeNote.content.length}
@@ -152,7 +180,7 @@ export function App() {
 
         {/* Skeuomorphic Hanging / Rolled Paper Card */}
         <div
-          className="relative flex-1 flex flex-col overflow-hidden mt-10 sm:mt-12 mx-2.5 sm:mx-1.5 rounded-tl-[76px_200px] rounded-tr-[76px_200px] rounded-b-[28px] sm:rounded-b-[32px] transition-colors duration-300"
+          className="relative flex-1 min-h-0 flex flex-col overflow-hidden mt-4 sm:mt-8 mx-2.5 sm:mx-1.5 rounded-tl-[76px_200px] rounded-tr-[76px_200px] rounded-b-[28px] sm:rounded-b-[32px] transition-colors duration-300"
           style={{
             backgroundColor: theme.bg,
             boxShadow: theme.isDark

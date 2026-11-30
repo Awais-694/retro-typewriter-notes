@@ -97,10 +97,10 @@ export function TypewriterCanvas({
       ref={scrollContainerRef}
       onClick={handlePaperClick}
       onTouchStart={() => soundEngine.unlock()}
-      className="relative flex-1 overflow-y-auto no-scrollbar px-6 pt-6 pb-6 flex flex-col justify-end cursor-text"
+      className="relative flex-1 min-h-0 overflow-y-auto no-scrollbar px-6 pt-6 pb-4 flex flex-col justify-end cursor-text"
     >
       {/* Top spacer pushes initial text down near the carriage bar, then scrolls up */}
-      <div className="min-h-[120px] flex-shrink-0" />
+      <div className="min-h-[24px] flex-shrink-0" />
 
       <div className={`relative w-full ${fontClass}`} dir={isUrdu ? 'rtl' : 'ltr'}>
         {/* Visual mirror with blinking underscore cursor (_) and no placeholder */}
@@ -128,7 +128,10 @@ export function TypewriterCanvas({
           value={content}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          onFocus={() => soundEngine.unlock()}
+          onFocus={() => {
+            soundEngine.unlock();
+            window.scrollTo(0, 0);
+          }}
           dir={isUrdu ? 'rtl' : 'ltr'}
           maxLength={MAX_CHARS}
           spellCheck={false}
