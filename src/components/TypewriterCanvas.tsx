@@ -109,7 +109,11 @@ export function TypewriterCanvas({
           className={`whitespace-pre-wrap break-words pointer-events-none select-none min-h-[2.2em] ${textStyleClass}`}
           style={{ color: theme.ink }}
         >
-          <span>{content}</span>
+          {content.length === 0 ? (
+            <span style={{ color: theme.mutedInk }}>Start typing...</span>
+          ) : (
+            <span>{content}</span>
+          )}
           <span
             className="cursor-blink inline-block font-bold mx-[1px]"
             style={{ color: theme.ink }}
