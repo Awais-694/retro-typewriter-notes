@@ -117,7 +117,13 @@ export function App() {
     }
     if (soundEnabled) soundEngine.playCarriageReturn();
     setJustSaved(true);
-    showToast('Note saved! Fresh page ready');
+    const nowLabel = new Date().toLocaleString(undefined, {
+      day: 'numeric',
+      month: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    showToast(`Saved · ${nowLabel}`);
     window.setTimeout(() => setJustSaved(false), 1400);
   }, [saveNow, showToast, soundEnabled]);
 
@@ -241,33 +247,6 @@ export function App() {
             />
           </div>
 
-          {/* Slide-over Daily Notes Archive Drawer */}
-          <NotesDrawer
-            isOpen={drawerOpen}
-            notes={notes}
-            activeNoteId={activeNote.id}
-            theme={theme}
-            onClose={() => setDrawerOpen(false)}
-            onSelectNote={selectNote}
-            onNewNote={handleNewNote}
-            onDeleteNote={deleteNote}
-          />
-
-          {/* Delete / Clear Confirmation Modal */}
-          <ConfirmModal
-            isOpen={deleteModalOpen}
-            theme={theme}
-            title={notes.length > 1 ? 'Delete this page?' : 'Clear this page?'}
-            description={
-              notes.length > 1
-                ? 'This daily page will be permanently removed from local storage.'
-                : 'All text on this page will be cleared.'
-            }
-            confirmLabel={notes.length > 1 ? 'Delete Page' : 'Clear Page'}
-            onCancel={() => setDeleteModalOpen(false)}
-            onConfirm={handleConfirmDelete}
-          />
-
           {/* Subtle Toast */}
           <AnimatePresence>
             {toastMessage && (
@@ -275,13 +254,40 @@ export function App() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
-                className="pointer-events-none absolute bottom-24 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full text-[11px] font-medium tracking-wide bg-black/80 text-white shadow-lg backdrop-blur-sm"
+                className="pointer-events-none absolute bottom-24 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full text-[11px] font-medium tracking-wide bg-black/80 text-white shadow-lg backdrop-blur-sm whitespace-nowrap"
               >
                 {toastMessage}
               </motion.div>
             )}
           </AnimatePresence>
         </div>
+
+        {/* Slide-over Daily Notes Archive Drawer (outside curved paper so never clipped) */}
+        <NotesDrawer
+          isOpen={drawerOpen}
+          notes={notes}
+          activeNoteId={activeNote.id}
+          theme={theme}
+          onClose={() => setDrawerOpen(false)}
+          onSelectNote={selectNote}
+          onNewNote={handleNewNote}
+          onDeleteNote={deleteNote}
+        />
+
+        {/* Delete / Clear Confirmation Modal */}
+        <ConfirmModal
+          isOpen={deleteModalOpen}
+          theme={theme}
+          title={notes.length > 1 ? 'Delete this page?' : 'Clear this page?'}
+          description={
+            notes.length > 1
+              ? 'This daily page will be permanently removed from local storage.'
+              : 'All text on this page will be cleared.'
+          }
+          confirmLabel={notes.length > 1 ? 'Delete Page' : 'Clear Page'}
+          onCancel={() => setDeleteModalOpen(false)}
+          onConfirm={handleConfirmDelete}
+        />
       </main>
     </div>
   );
