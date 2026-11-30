@@ -150,14 +150,14 @@ export function App() {
           onExportShare={handleExportShare}
         />
 
-        {/* Skeuomorphic Rolled Paper Card */}
+        {/* Skeuomorphic Hanging / Rolled Paper Card */}
         <div
-          className="relative flex-1 flex flex-col overflow-hidden mx-2 sm:mx-1 rounded-t-[36px] rounded-b-[28px] sm:rounded-b-[32px] transition-colors duration-300"
+          className="relative flex-1 flex flex-col overflow-hidden mt-5 sm:mt-7 mx-2 sm:mx-1 rounded-tl-[46px_135px] rounded-tr-[46px_135px] rounded-b-[28px] sm:rounded-b-[32px] transition-colors duration-300"
           style={{
             backgroundColor: theme.bg,
             boxShadow: theme.isDark
-              ? 'inset 0 6px 18px rgba(0,0,0,0.45), inset 0 -18px 36px rgba(0,0,0,0.55), 0 24px 60px rgba(0,0,0,0.85)'
-              : 'inset 0 6px 16px rgba(0,0,0,0.14), inset 0 -14px 30px rgba(0,0,0,0.12), 0 24px 60px rgba(0,0,0,0.75)',
+              ? 'inset 0 8px 20px rgba(0,0,0,0.48), inset 0 -18px 36px rgba(0,0,0,0.55), 0 -4px 24px rgba(0,0,0,0.55), 0 24px 60px rgba(0,0,0,0.85)'
+              : 'inset 0 8px 18px rgba(0,0,0,0.14), inset 0 -14px 30px rgba(0,0,0,0.12), 0 -4px 20px rgba(0,0,0,0.35), 0 24px 60px rgba(0,0,0,0.75)',
           }}
         >
           {/* Top paper-scroll curl highlight & shadow */}

@@ -20,7 +20,7 @@ export function TopBar({
   const isNearLimit = charCount >= MAX_CHARS - 150;
 
   return (
-    <header className="relative z-20 flex items-center justify-between px-4 pt-4 pb-3 text-[#F4F4F5]">
+    <header className="sticky top-0 z-30 bg-[#0D0D0D] flex items-center justify-between px-4 pt-4 pb-3 text-[#F4F4F5]">
       {/* Top-left: Back arrow to open saved daily notes + subtle date stamp */}
       <div className="flex items-center gap-2.5">
         <button
@@ -42,9 +42,9 @@ export function TopBar({
           </span>
           <span
             title={isSaving ? 'Saving...' : 'Saved locally'}
-            className={`w-1.5 h-1.5 rounded-full bg-white transition-opacity duration-300 ${
-              isSaving ? 'opacity-90 animate-pulse' : 'opacity-30'
-            }`}
+
+            className={`w-1.5 h-1.5 rounded-full bg-white transition-opacity duration-300 ${isSaving ? 'opacity-90 animate-pulse' : 'opacity-30'
+              }`}
           />
         </div>
       </div>
@@ -52,9 +52,8 @@ export function TopBar({
       {/* Top-right: Live character counter + minimal share/export icon */}
       <div className="flex items-center gap-2.5">
         <span
-          className={`text-xs tabular-nums tracking-wide transition-colors duration-200 ${
-            isNearLimit ? 'text-red-400' : 'text-white/75'
-          }`}
+          className={`text-xs tabular-nums tracking-wide transition-colors duration-200 ${isNearLimit ? 'text-red-400' : 'text-white/75'
+            }`}
         >
           {formattedCount}
         </span>
