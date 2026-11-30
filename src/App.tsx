@@ -152,18 +152,18 @@ export function App() {
 
         {/* Skeuomorphic Hanging / Rolled Paper Card */}
         <div
-          className="relative flex-1 flex flex-col overflow-hidden mt-5 sm:mt-7 mx-2 sm:mx-1 rounded-tl-[46px_135px] rounded-tr-[46px_135px] rounded-b-[28px] sm:rounded-b-[32px] transition-colors duration-300"
+          className="relative flex-1 flex flex-col overflow-hidden mt-10 sm:mt-12 mx-2.5 sm:mx-1.5 rounded-tl-[76px_200px] rounded-tr-[76px_200px] rounded-b-[28px] sm:rounded-b-[32px] transition-colors duration-300"
           style={{
             backgroundColor: theme.bg,
             boxShadow: theme.isDark
-              ? 'inset 0 8px 20px rgba(0,0,0,0.48), inset 0 -18px 36px rgba(0,0,0,0.55), 0 -4px 24px rgba(0,0,0,0.55), 0 24px 60px rgba(0,0,0,0.85)'
-              : 'inset 0 8px 18px rgba(0,0,0,0.14), inset 0 -14px 30px rgba(0,0,0,0.12), 0 -4px 20px rgba(0,0,0,0.35), 0 24px 60px rgba(0,0,0,0.75)',
+              ? 'inset 0 12px 28px rgba(0,0,0,0.58), inset 0 -18px 36px rgba(0,0,0,0.55), 0 -8px 28px rgba(0,0,0,0.65), 0 24px 60px rgba(0,0,0,0.85)'
+              : 'inset 0 12px 24px rgba(0,0,0,0.18), inset 0 -14px 30px rgba(0,0,0,0.12), 0 -6px 24px rgba(0,0,0,0.42), 0 24px 60px rgba(0,0,0,0.75)',
           }}
         >
           {/* Top paper-scroll curl highlight & shadow */}
           <div
             aria-hidden="true"
-            className="paper-scroll-top pointer-events-none absolute inset-x-0 top-0 h-12 z-20"
+            className="paper-scroll-top pointer-events-none absolute inset-x-0 top-0 h-20 z-20"
           />
 
           {/* Paper grain texture overlay */}

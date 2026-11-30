@@ -40,9 +40,10 @@
 .paper-scroll-top {
   background: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.22) 0%,
-    rgba(255, 255, 255, 0.24) 18%,
-    rgba(255, 255, 255, 0.06) 45%,
+    rgba(0, 0, 0, 0.34) 0%,
+    rgba(0, 0, 0, 0.14) 16%,
+    rgba(255, 255, 255, 0.22) 38%,
+    rgba(255, 255, 255, 0.05) 65%,
     transparent 100%
   );
 }
