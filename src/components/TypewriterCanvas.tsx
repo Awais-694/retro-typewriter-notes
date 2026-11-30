@@ -36,7 +36,7 @@ export function TypewriterCanvas({
     });
   }, [content]);
 
-  // Keep textarea height synced with content so the blinking cursor sits right at the end
+  // Keep textarea height synced with content so it sits cleanly above the carriage bar
   useEffect(() => {
     const ta = textareaRef.current;
     if (!ta) return;
@@ -102,44 +102,27 @@ export function TypewriterCanvas({
       {/* Top spacer pushes initial text down near the carriage bar, then scrolls up */}
       <div className="min-h-[24px] flex-shrink-0" />
 
-      <div className={`relative w-full ${fontClass}`} dir={isUrdu ? 'rtl' : 'ltr'}>
-        {/* Visual mirror with blinking underscore cursor (_) and no placeholder */}
-        <div
-          aria-hidden="true"
-          className={`whitespace-pre-wrap break-words pointer-events-none select-none min-h-[2.2em] ${textStyleClass}`}
-          style={{ color: theme.ink }}
-        >
-          {content.length === 0 ? (
-            <span style={{ color: theme.mutedInk }}>Start typing...</span>
-          ) : (
-            <span>{content}</span>
-          )}
-          <span
-            className="cursor-blink inline-block font-bold mx-[1px]"
-            style={{ color: theme.ink }}
-          >
-            _
-          </span>
-        </div>
-
-        {/* Transparent interactive textarea overlaid for native keyboard & visible | caret */}
-        <textarea
-          ref={textareaRef}
-          value={content}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          onFocus={() => {
-            soundEngine.unlock();
-            window.scrollTo(0, 0);
-          }}
-          dir={isUrdu ? 'rtl' : 'ltr'}
-          maxLength={MAX_CHARS}
-          spellCheck={false}
-          aria-label="Daily typewriter note"
-          style={{ caretColor: theme.ink }}
-          className={`absolute inset-0 w-full h-full resize-none overflow-hidden bg-transparent text-transparent focus:outline-none selection:bg-black/15 ${textStyleClass}`}
-        />
-      </div>
+      <textarea
+        ref={textareaRef}
+        rows={1}
+        value={content}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        onFocus={() => {
+          soundEngine.unlock();
+          window.scrollTo(0, 0);
+        }}
+        placeholder="Start typing..."
+        dir={isUrdu ? 'rtl' : 'ltr'}
+        maxLength={MAX_CHARS}
+        spellCheck={false}
+        aria-label="Daily typewriter note"
+        style={{
+          color: theme.ink,
+          caretColor: theme.ink,
+        }}
+        className={`w-full resize-none overflow-hidden bg-transparent focus:outline-none placeholder:opacity-50 selection:bg-black/15 ${fontClass} ${textStyleClass}`}
+      />
     </div>
   );
 }
